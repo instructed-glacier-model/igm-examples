@@ -1,6 +1,6 @@
 # @package _global_
 
-# Part E — Data assimilation by time_relaxation — ONLINE solver
+# Part E — Data assimilation by time_relaxation — network trained online
 #
 # Runs the forward ice-flow model for 800 years while *nudging* three control
 # fields a little at every step, so the modelled glacier slowly relaxes onto the
@@ -14,7 +14,7 @@
 # The first two are the apparent-mass-balance bed inversion of Frank & van Pelt
 # (2025); the third is a classic friction inversion. See the README.
 #
-# This version uses the ON-LINE retrained iceflow solver: the network is
+# This version uses the network trained online: the network is
 # retrained on the fly, so it stays physically consistent as the geometry and
 # tau_ref evolve -> robust (no out-of-distribution drift), at the cost of being slower.
 # The tau_ref clamp [0.05, 0.5] MPa is kept as a physical (not numerical) bound.
@@ -52,12 +52,11 @@ processes:
     physics:
       sliding:
         tau_ref: 0.1    # basal shear stress (MPa) at the reference speed u_ref
-        u_ref:   100.0   # ... = 100 m/yr
-    unified:
-      # using soap optimizer as a more stable alternative to Adam
-      # --> we use divflux here which is sensitive to small changes in physics
-      # all other settings from common iceflow_online params
-      optimizer: soap   
+        u_ref: 100.0     # ... = 100 m/yr
+    # using soap optimizer as a more stable alternative to Adam
+    # --> we use divflux here which is sensitive to small changes in physics
+    # all other settings from common iceflow_online params
+    optimizer: soap
 
   smb:
     method: simple
@@ -71,20 +70,20 @@ assimilations:
   time_relaxation:
 
     forward_model: iceflow
-    pre_processes:  [smb]            # refresh state.smb before each iceflow solve
+    pre_processes: [smb]             # refresh state.smb before each iceflow solve
     post_processes: [fit_dashboard]  # live fit maps at each save
 
     viz:
-      show:  false                   # true -> interactive window (needs a display)
-      dpi:   110
+      show: false                    # true -> interactive window (needs a display)
+      dpi: 110
       title: Aletsch
 
     time:
       start: 0.0
-      end:   800.0
-      step:  0.1
-      save:  50.0                    # 17 snapshots (t = 0, 50, ..., 800)
-      cfl:   0.2
+      end: 800.0
+      step: 0.1
+      save: 50.0                     # 17 snapshots (t = 0, 50, ..., 800)
+      cfl: 0.2
 
     steps:
 

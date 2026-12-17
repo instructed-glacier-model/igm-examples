@@ -38,15 +38,14 @@ processes:
     end: -25000.0
     save: 100.0
 
-  # iceflow uses the default unified dahunet emulator; only sliding is set.
+  # iceflow uses the default dahunet emulator; only sliding is set.
   iceflow:
     physics:
       sliding:
         tau_ref: 0.15 # basal shear stress (MPa) required to ...
         u_ref: 100.0   # ... achieve u_ref basal sliding speed (m/yr)
 
-    unified:
-      nbit_init: 0        # starts from bare bed (zero ice) -> no warm-up to train on
+    nbit_init: 0        # starts from bare bed (zero ice) -> no warm-up to train on
 
 outputs:
   plot2d:

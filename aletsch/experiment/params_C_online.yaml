@@ -31,11 +31,10 @@ processes:
         tau_ref: 0.25 # basal shear stress (MPa) required to ...
         u_ref: 100.0  # ... achieve u_ref basal sliding speed (m/yr)
 
-    unified:
-      nbit_init: 100
-      nbit: 100
-      retrain_freq: 50
-      nbit_warmup: -1
+    nbit_init: 100
+    nbit: 100
+    retrain_freq: 50
+    nbit_warmup: -1
 
 assimilations:
   data_assimilation:

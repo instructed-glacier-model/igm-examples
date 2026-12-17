@@ -12,7 +12,7 @@
 # Run with:
 #   igm_run -m +experiment=params_B_2obj \
 #           hydra/sweeper=igm_optuna \
-#           hydra.sweeper.optuna_config=optuna_2obj_params.yaml
+#           hydra.sweeper.optuna_config=optuna/optuna_2obj_params.yaml
 #
 # Single (non-optimized) run:
 #   igm_run +experiment=params_B_2obj

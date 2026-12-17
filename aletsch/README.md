@@ -14,8 +14,8 @@ reproduces some parts of it.
 **Part A** demonstrates **standard forward modelling** — running the glacier
 forward in time — built up in steps of increasing complexity (simple ELA SMB →
 custom SMB module → realistic climate/SMB → particle tracking). Steps 1–4 all use
-the fast **off-line trained iceflow emulator**; Step 5 repeats Step 1 with the
-**on-line retrained iceflow solver** to contrast the two. 
+the fast **pretrained emulator**; Step 5 repeats Step 1 with the
+**network trained online** to contrast the two.
 
 **Parts B–E** then present four **alternative
 strategies for data assimilation**, i.e. for constraining model parameters or
@@ -47,7 +47,7 @@ one, introducing new features.
 
 ### Step 1: Simple ELA-based SMB (`params_A_step1.yaml`)
 
-The simplest setup: we simulate the evolution of the Aletsch Glacier over 100 years (1900–2000) using the built-in `smb` module (method `simple`, which models the SMB with an elevation-dependent piecewise linear profile) with a time-varying Equilibrium Line Altitude (ELA). For simplicity and speed, Steps 1–4 use the off-line trained iceflow emulator (`common: iceflow_offline`) — see Step 5 for the emulator-vs-solver distinction.
+The simplest setup: we simulate the evolution of the Aletsch Glacier over 100 years (1900–2000) using the built-in `smb` module (method `simple`, which models the SMB with an elevation-dependent piecewise linear profile) with a time-varying Equilibrium Line Altitude (ELA). For simplicity and speed, Steps 1–4 use the pretrained emulator (`common: iceflow_offline`); see Step 5 for how it differs from the network trained online.
 
 ```bash
 igm_run +experiment=params_A_step1
@@ -90,27 +90,27 @@ Same as Step 3, but adds particle tracking (simply by adding the `particles` mod
 igm_run +experiment=params_A_step4
 ```
 
-### Step 5: Off-line trained emulator vs on-line retrained solver (`params_A_step5.yaml`)
+### Step 5: Pretrained emulator vs network trained online (`params_A_step5.yaml`)
 
 Identical to Step 1 (the same simple-ELA run, 1900–2000) **except for the
-iceflow component**: it uses the **on-line retrained iceflow solver**
-(`common: iceflow_online`) instead of the off-line trained emulator. The two differ in what the neural network actually does:
+iceflow component**: it uses the **network trained online**
+(`common: iceflow_online`) instead of the pretrained emulator. The two differ in what the neural network actually does:
 
-- **Off-line pretrained iceflow emulator** (Steps 1–4, `iceflow_offline`): a network
+- **Pretrained emulator** (Steps 1–4, `iceflow_offline`): a network
   pretrained beforehand and used **frozen** — it *emulates* the ice-flow physics
   learned offline from a large catalogue of modelled glaciers, with no training during the run. While this is the easiest and fastest option for modelling "standard" mountain glaciers, it should only be used for glaciers similar to those it was trained on.
   
-- **On-line retrained iceflow emulator** (this step, and Parts B–E, `iceflow_online`): the network is trained from scratch at initialisation and **retrained** every few time steps to minimise the actual ice-flow energy — so it *solves* the physics for the current state, adapting to the evolving geometry and to whatever sliding/rheology you set. This is the most generic option and is intended to handle essentially any ice flow, including applications far outside the off-line emulator's training domain.
+- **Network trained online** (this step, `iceflow_online`; also in `params_C_online` and `params_E_online`): the network is trained from scratch at initialisation and **retrained** every few time steps to minimise the actual ice-flow energy — so it *solves* the physics for the current state, adapting to the evolving geometry and to whatever sliding/rheology you set. This is the most generic option and is intended to handle essentially any ice flow, including applications far outside the training domain of the pretrained emulator.
 
-More information on both emulated approaches, and the `identity` mapping (direct solver) approach, is available in the [IGM documentation](https://igm-model.org/latest/emulators/pretrained_emulator/).
+More information on both emulated approaches, and the classical solver (`identity` mapping), is available in the [IGM documentation](https://igm-model.org/latest/emulators/pretrained_emulator/).
 
 ```bash
 igm_run +experiment=params_A_step5
 ```
 
-**Tip:** to check that the on-line retraining actually converges, print the
+**Tip:** to check that the online training actually converges, print the
 ice-flow cost as it is being minimised by adding
-`processes.iceflow.unified.display.print_cost=True` to the command line; the
+`processes.iceflow.display.print_cost=True` to the command line; the
 cost should decrease and level off at each retraining.
 
 ---
@@ -121,8 +121,8 @@ The first data-assimilation strategy. Rather than inverting a spatial field, it
 treats a few scalar SMB model parameters as unknowns and uses the **Optuna**
 sweeper to search for the values that best reproduce DEM observations. The forward model
 is the realistic climate/SMB setup of Part A Steps 3–4 (`clim_aletsch` +
-`smb_accmelt` + observation tracking), but with the on-line retrained iceflow
-solver (Step 5), run from 1880 to 2020.
+`smb_accmelt` + observation tracking), with the pretrained emulator, run from
+1880 to 2020.
 
 ### Step 1: Single-objective optimization (`params_B_1obj.yaml`)
 
@@ -223,16 +223,16 @@ that IGM-modelled surface velocities best match observed
 velocities, while regularization helps to ensure a plausibly smooth thickness field. This
 is IGM's current inversion module, and will eventually be phased out in favour of the new `field_inversion` module.
 
-Steps 1–3 use `params_C_offline.yaml` (off-line trained emulator); Step 4 uses
-`params_C_online.yaml` (on-line retrained solver). Both share the same
+Steps 1–3 use `params_C_offline.yaml` (pretrained emulator); Step 4 uses
+`params_C_online.yaml` (network trained online). Both share the same
 data-assimilation setup:
-- **Ice flow**: the `unified` iceflow — the off-line trained emulator in Steps 1–3 (`params_C_offline`), or the on-line retrained solver in Step 4 (`params_C_online`, retrained every 50 iterations)
+- **Ice flow**: the pretrained emulator in Steps 1–3 (`params_C_offline`), or the network trained online in Step 4 (`params_C_online`, retrained every 50 iterations)
 - **Control variable**: ice thickness (`thk`)
 - **Cost function**: surface velocity misfit (`velsurf`) + ice-mask penalty (`icemask`)
 - **Optimizer**: Adam with learning-rate decay, up to 1000 iterations
 - **Regularization**: gradient penalty on `thk` (weight `regularization.thk`)
 
-### Step 1 — Single inversion (off-line trained emulator)
+### Step 1 — Single inversion (pretrained emulator)
 
 ```bash
 igm_run +experiment=params_C_offline hydra.run.dir=outputs/DA_step1
@@ -288,11 +288,11 @@ Produces `sweep_tau_ref.png` (velocity RMSE, thickness RMSE vs GPR, and ice
 volume as functions of `tau_ref`). The best coefficient minimizes thickness RMSE
 while keeping velocity RMSE acceptable.
  
-### Step 4 — Single inversion (on-line retrained solver)
+### Step 4 — Single inversion (network trained online)
 
-Exactly the same inversion as Step 1, but the ice flow uses the **on-line
-retrained iceflow solver** (`params_C_online`, `common: iceflow_online`) instead
-of the frozen off-line emulator. Here `data_assimilation` keeps **retraining the
+Exactly the same inversion as Step 1, but the ice flow uses the **network
+trained online** (`params_C_online`, `common: iceflow_online`) instead
+of the frozen pretrained emulator. Here `data_assimilation` keeps **retraining the
 network during the inversion** (`retrain_iceflow_model: true`), so the ice-flow
 physics is continually re-fitted to the thickness as it evolves — more faithful
 than Step 1's frozen emulator, at the cost of being slower.
@@ -336,7 +336,7 @@ velocities. The objective combines a **misfit** term (`velsurf`, Huber loss
 between modelled `uvelsurf/vvelsurf` and observed `uvelsurfobs/vvelsurfobs`) and
 a **regularization** term on `thk` (squared-Laplacian smoothness referenced to
 the surface `usurf`), with the thickness bounded to `[0, 1000] m`. Forward
-velocities come from the off-line pretrained iceflow emulator; the inversion itself uses an L-BFGS optimizer
+velocities come from the pretrained emulator; the inversion itself uses an L-BFGS optimizer
 (Hager–Zhang line search).
 
 ### Step 1 — Real-world inversion (`params_D_real.yaml`)
@@ -418,13 +418,13 @@ surface speed; it runs on a slow cadence (every 50 yr, `cadence: 50.0`). In gene
 Two ice-flow back-ends are provided, mirroring Part C:
 
 ```bash
-igm_run +experiment=params_E_offline   # fast: frozen off-line trained emulator (dahunet_mini)
-igm_run +experiment=params_E_online    # robust: on-line retrained solver (from-scratch dahunet)
+igm_run +experiment=params_E_offline   # fast: frozen pretrained emulator (dahunet_mini)
+igm_run +experiment=params_E_online    # robust: network trained online (from-scratch dahunet)
 ```
 
-Both use the `unified` stack. The off-line emulator is fast but valid only near its
+The pretrained emulator is fast but valid only near its
 training regime (so `tau_ref` is clamped to a physical `[0.05, 0.5]` MPa); the
-on-line solver is retrained on the fly, so it stays physically consistent as the
+network trained online is retrained on the fly, so it stays physically consistent as the
 geometry and `tau_ref` evolve — more robust, but slower. The SOAP optimizer is used
 to promote stable physics over time which the flux divergence is sensitive to.
 Inputs come from `data/input.nc` (geometry + observations: `thk`,

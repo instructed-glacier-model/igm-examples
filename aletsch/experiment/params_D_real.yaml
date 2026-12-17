@@ -51,18 +51,16 @@ processes:
       Nz: 2
       basis_vertical: molho
       basis_horizontal : q1
-    method: unified
-    unified:
-      display:
-        print_cost: true
-      mapping: network
-      optimizer: lbfgs
-      line_search: hager-zhang
-      nbit: 0
-      retrain_freq: 0
-      network:
-        pretrained_path: "dahunet_mini.keras"  # shipped inside the igm package
-        pretrained: true
+    display:
+      print_cost: true
+    mapping: network
+    optimizer: lbfgs
+    line_search: hager-zhang
+    nbit: 0
+    retrain_freq: 0
+    network:
+      pretrained_path: "dahunet_mini.keras"  # shipped inside the igm package
+      pretrained: true
 
 assimilations:
   field_inversion:

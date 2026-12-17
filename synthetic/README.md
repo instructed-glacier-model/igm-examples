@@ -30,17 +30,17 @@ Results are saved in a timestamped subfolder under `outputs/`. Open `output.nc` 
 
 ### Step 3: Optuna parameter optimization (`params_step3.yaml`)
 
-Uses the Optuna sweeper for multi-objective optimization: finds optimal sliding coefficient (`init_slidingco`) and ELA that match target ice volume and surface speed. The custom `eval_objective` module computes cost functions stored in `state.score`, which the Optuna sweeper reads to guide the search.
+Uses the Optuna sweeper for multi-objective optimization: finds the basal shear stress `tau_ref` and the ELA that match target ice volume and surface speed. The custom `eval_objective` module computes cost functions stored in `state.score`, which the Optuna sweeper reads to guide the search.
 
 ```bash
 # Single run (no optimization):
 igm_run +experiment=params_step3
 
-# With Optuna optimization (200 trials, 3 in parallel):
+# With Optuna optimization (100 trials, 4 in parallel):
 igm_run -m +experiment=params_step3 hydra/sweeper=igm_optuna
 ```
 
-Optimization results are stored in `multiruns/`. Each trial output is in a separate subfolder. The Optuna study is persisted in an SQLite database (`optuna.db`). You can visualize the optimization results interactively with:
+Optimization results are stored in `multirun/`. Each trial output is in a separate subfolder. The Optuna study is persisted in an SQLite database (`optuna.db`). You can visualize the optimization results interactively with:
 
 ```bash
 pip install optuna-dashboard
@@ -60,6 +60,6 @@ This opens a web dashboard where you can explore trial histories, parameter impo
 
 The optimization is configured in `optuna_params.yaml`:
 - **Objectives**: minimizes `cost_volume` (distance to target 18 km³) and `cost_speed` (distance to target 200 m/y)
-- **Control parameters**: `init_slidingco` (log-scale, 0.01-1.0) and ELA (2500-3200 m)
+- **Control parameters**: `processes.iceflow.physics.sliding.tau_ref` (log-scale, 0.01-1.0 MPa) and ELA (2500-3200 m)
 - **Sampler**: NSGAIIISampler (genetic algorithm, suited for multi-objective)
-- **Parallelism**: 3 jobs with GPU memory growth enabled
+- **Parallelism**: 4 parallel trials with GPU memory growth enabled

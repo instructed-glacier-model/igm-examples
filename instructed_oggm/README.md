@@ -5,8 +5,7 @@ provides the glacier directory (bedrock, ice thickness, mask, grid) and a mass
 balance model, and IGM's ice-flow model is driven step-by-step through the
 `IGM_Model2D` wrapper (`igm.instructed_oggm.IGM_Model2D`, an OGGM `Model2D`
 subclass). This is a **standalone Python script**, not a Hydra `igm_run`
-experiment — so the param-file migration guide (`igm-dev-to-main-upt.md`) does
-**not** apply here; the coupling is driven entirely from `run_instructed_oggm.py`.
+experiment: the coupling is driven entirely from `run_instructed_oggm.py`.
 
 Code written by Julien Jehl, Fabien Maussion, and Guillaume Jouvet.
 
@@ -39,8 +38,9 @@ were needed:
    `assimilations` branch so the forward iceflow actually runs. This edit lives
    in the IGM source tree, not in this example.
 
-It uses the **legacy** iceflow stack (`method: emulated`, `state.slidingco`),
-which is unchanged on `dev`. OGGM 1.6.2 is installed in the `igm19` env.
+It uses IGM's pretrained DahuNet emulator (`dahunet_mini.keras`), frozen (no
+training), with a uniform Weertman friction (`SLIDINGCO` in
+`igm/instructed_oggm.py`, converted to `tau_ref`). OGGM 1.6.2 is installed in the `igm19` env.
 
 ### Switching glacier
 

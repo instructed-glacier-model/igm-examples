@@ -19,10 +19,8 @@
 # resolved on a much finer grid -- see processes.enthalpy.numerics.Nz.
 processes:
   iceflow:
-    method: unified
     numerics:
       Nz: 2
-      vert_spacing: 4.0
       basis_vertical: molho
       basis_horizontal: q1
     physics:
@@ -32,16 +30,15 @@ processes:
       sliding:
         tau_ref: 0.325    # basal shear stress (MPa) required to...
         u_ref: 500.0      # ...reach this basal sliding speed (m/yr)
-    unified:
-      mapping: identity
-      optimizer: lbfgs
-      nbit: 20            # iterations per re-solve, warm-started from the last solution
-      nbit_init: 200      # iterations for the very first solve, from rest
-      retrain_freq: 5     # re-solve every 5 time steps; the thermal state, and hence
-                          # the viscosity, evolves slowly on a fixed geometry
-      lbfgs:
-        memory: 10
-        alpha_min: 0.0
-      line_search: hager-zhang
-      data_preparation:
-        framesizemax: 99999
+    mapping: identity
+    optimizer: lbfgs
+    nbit: 20            # iterations per re-solve, warm-started from the last solution
+    nbit_init: 200      # iterations for the very first solve, from rest
+    retrain_freq: 5     # re-solve every 5 time steps; the thermal state, and hence
+                        # the viscosity, evolves slowly on a fixed geometry
+    lbfgs:
+      memory: 10
+      alpha_min: 0.0
+    line_search: hager-zhang
+    data_preparation:
+      framesizemax: 99999

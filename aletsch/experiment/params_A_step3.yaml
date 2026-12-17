@@ -6,7 +6,7 @@
 # (track_usurf_obs) comparing modelled vs observed surface elevations.  
 
 defaults:
-  - common: iceflow_offline  # load params of the off-line trained iceflow emulator
+  - common: iceflow_offline  # load params of the pretrained emulator
 
   - /user/conf/processes@processes: # load the custom user-defined module params
       - smb_accmelt

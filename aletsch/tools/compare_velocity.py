@@ -2,8 +2,9 @@
 """
 Compare the surface-velocity fields of two IGM runs.
 
-Intended for Step 6: validate the on-line retrained iceflow solver against the
-reference identity-mapping solver. Run A is the "test" (e.g. the on-line solver),
+Intended to check the network trained online (Part A, Step 5) against the
+reference solver (common: iceflow_reference, identity mapping). Run A is the
+"test" (e.g. the network trained online),
 run B is the "reference"; the script reports error metrics of (test - reference)
 over the glaciated area and saves a 3-panel figure (reference | test | difference).
 
@@ -11,9 +12,9 @@ Usage:
     python tools/compare_velocity.py <test_run> <reference_run> [options]
 
 Examples:
-    python tools/compare_velocity.py outputs/step6_online outputs/step6_reference
-    python tools/compare_velocity.py outputs/step6_online outputs/step6_reference \
-        --time 2000 --out step6_velocity_compare.png --show
+    python tools/compare_velocity.py outputs/online outputs/reference
+    python tools/compare_velocity.py outputs/online outputs/reference \
+        --time 2000 --out velocity_compare.png --show
 
 Each <run> is a directory containing an output NetCDF (output.nc / output_reference.nc)
 or a direct path to such a file. Requires `velsurf_mag` (and, if available,
@@ -59,11 +60,11 @@ def surf_speed(ds, t):
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test_run", help="run dir/file of the TEST solution (e.g. on-line solver)")
+    ap.add_argument("test_run", help="run dir/file of the TEST solution (e.g. network trained online)")
     ap.add_argument("reference_run", help="run dir/file of the REFERENCE solution (identity mapping)")
     ap.add_argument("--time", type=float, default=None, help="time to compare (default: last common save)")
     ap.add_argument("--out", default="compare_velocity.png", help="output figure path")
-    ap.add_argument("--label-test", default="on-line solver")
+    ap.add_argument("--label-test", default="network trained online")
     ap.add_argument("--label-ref", default="reference (identity)")
     ap.add_argument("--show", action="store_true", help="also display the figure")
     args = ap.parse_args()

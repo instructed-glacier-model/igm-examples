@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Draw the Pareto front for the Aletsch 2-objective Optuna study (Step 6).
+Draw the Pareto front for the Aletsch 2-objective Optuna study (Part B, Step 2).
 
 The study minimizes two objectives simultaneously:
   - cost_usurf   : mean STD between modelled and observed DEMs
   - cost_velsurf : RMSE between modelled and observed surface speeds (2020)
 
 Run from the aletsch/ root (the script defaults to the SQLite database
-written in the cwd by Step 6):
+written in the cwd by Part B, Step 2):
 
     python tools/plot_pareto_front.py
     python tools/plot_pareto_front.py --storage sqlite:///optuna_2obj.db \
@@ -89,10 +89,10 @@ def main() -> int:
         db_rel = storage[len("sqlite:///"):]
         if not Path(db_rel).exists():
             print(f"ERROR: storage file not found: {db_rel}\n"
-                  f"Run step 6 first, e.g.\n"
-                  f"  igm_run -m +experiment=params_step6 \\\n"
+                  f"Run Part B, Step 2 first, e.g.\n"
+                  f"  igm_run -m +experiment=params_B_2obj \\\n"
                   f"          hydra/sweeper=igm_optuna \\\n"
-                  f"          hydra.sweeper.optuna_config=optuna_2obj_params.yaml",
+                  f"          hydra.sweeper.optuna_config=optuna/optuna_2obj_params.yaml",
                   file=sys.stderr)
             return 1
 

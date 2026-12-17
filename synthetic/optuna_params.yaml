@@ -36,7 +36,7 @@ parameters:
     high: 1.0
     log: true
     
-  - name: processes.smb_simple.array.1.3
+  - name: processes.smb.simple.array.1.3
     type: float
     low: 2500.0
     high: 3200.0

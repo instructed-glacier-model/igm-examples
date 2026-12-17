@@ -5,7 +5,7 @@
 # module (mysmb) that uses a sinusoidal ELA signal.
 
 defaults:
-  - common: iceflow_offline # load params of the off-line trained iceflow emulator
+  - common: iceflow_offline # load params of the pretrained emulator
 
   - /user/conf/processes@processes: mysmb # load user-defined module params
 

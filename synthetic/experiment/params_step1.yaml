@@ -22,15 +22,14 @@ processes:
     start: 2000.0
     end: 2500.0
     save: 10.0
-  # iceflow runs on the default unified dahunet emulator; only the (non-default)
+  # iceflow runs on the default dahunet emulator; only the (non-default)
   # sliding is kept.
   iceflow:
     physics:
       sliding:
         tau_ref: 0.2      # basal shear stress (MPa) at the reference speed u_ref
         u_ref: 35.0       # tau_ref IS tau_b at a 35 m/yr sliding speed
-    unified:
-      nbit_init: 0        # starts from zero ice -> no frozen-state warm-up to train on
+    nbit_init: 0        # starts from zero ice -> no frozen-state warm-up to train on
   smb:
     method: simple
     simple:

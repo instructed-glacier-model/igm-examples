@@ -1,8 +1,8 @@
 # @package _global_
 
 defaults:
-  - common: iceflow_offline 
-  - override /inputs: 
+  - common: iceflow_offline # load params of the pretrained emulator
+  - override /inputs:       # download the glacier data from OGGM, then load them
     - oggm_shop
     - local
   - override /processes:
@@ -17,28 +17,24 @@ defaults:
 
 inputs:
   oggm_shop:
-    RGI_ID: "RGI2000-v7.0-G-11-02596"
-    thk_source: millan_ice_thickness
+    RGI_ID: "RGI2000-v7.0-G-11-02596" # Great Aletsch Glacier
 
 processes:
-  time:
-    start: 2020.0
-    end: 2100.0
-    save: 10.0
-  # iceflow runs on the default unified dahunet emulator; only the (non-default)
-  # sliding is kept.
-  iceflow:
-    physics:
-      sliding:
-        tau_ref: 0.215 # basal shear stress (MPa) required to ...
-        u_ref: 100.0   # ... achieve u_ref basal sliding speed (m/yr)
   climate:
     method: oggm
     oggm:
+      ref_period: [1990, 2019]  # years drawn at random after the data (end 2019)
       clim_trend_array:
         - ["time", "delta_temp", "prec_scal"]
-        - [ 1900,           0.0,         1.0]
         - [ 2020,           0.0,         1.0]
         - [ 2100,           4.0,         1.0]
   smb:
     method: oggm
+  time:
+    start: 2000.0
+    end: 2100.0
+    save: 5.0
+
+outputs:
+  local:
+    vars_to_save: [topg, usurf, thk, smb, velsurf_mag, velsurfobs_mag]

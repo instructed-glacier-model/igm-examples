@@ -14,7 +14,7 @@
 # The first two are the apparent-mass-balance bed inversion of Frank & van Pelt
 # (2025); the third is a classic friction inversion. See the README.
 #
-# This version uses the OFF-LINE trained iceflow emulator (frozen dahunet_mini):
+# This version uses the pretrained emulator (frozen dahunet_mini):
 # fast, but valid only near its training regime, so tau_ref is clamped to a
 # physical [0.05, 0.5] MPa to keep the relaxation in-distribution. For a more
 # robust run, use params_E_online.yaml (slower).
@@ -54,7 +54,7 @@ processes:
         arrhenius: 78
       sliding:
         tau_ref: 0.1     # basal shear stress (MPa) ...
-        u_ref:   100.0   # ... at the reference speed u_ref = 100 m/yr
+        u_ref: 100.0     # ... at the reference speed u_ref = 100 m/yr
 
   smb:
     method: simple
@@ -68,20 +68,20 @@ assimilations:
   time_relaxation:
 
     forward_model: iceflow
-    pre_processes:  [smb]            # refresh state.smb before each iceflow solve
+    pre_processes: [smb]             # refresh state.smb before each iceflow solve
     post_processes: [fit_dashboard]  # live fit maps at each save
 
     viz:
-      show:  false                   # true -> interactive window (needs a display)
-      dpi:   110
+      show: false                    # true -> interactive window (needs a display)
+      dpi: 110
       title: Aletsch
 
     time:
       start: 0.0
-      end:   800.0
-      step:  0.1
-      save:  50.0                    # 17 snapshots (t = 0, 50, ..., 800)
-      cfl:   0.2
+      end: 800.0
+      step: 0.1
+      save: 50.0                     # 17 snapshots (t = 0, 50, ..., 800)
+      cfl: 0.2
 
     steps:
 

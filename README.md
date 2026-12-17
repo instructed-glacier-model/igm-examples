@@ -45,10 +45,9 @@ TF_CPP_MIN_LOG_LEVEL=3 igm_run +experiment=params
 
 The following examples are kept for reference but are deprecated:
 
-- **`Bueler2005C`** — Analytical benchmark (Bueler et al., 2005, test C).
 - **`instructed_oggm`** — Experimental/legacy OGGM coupling. May not work with current versions.
 
 ## Inversion / Data Assimilation
 
-The former examples **`aletsch-invert`** was removed (outdated), data assimilation is work in progress. As a temporary solution, you may look at the repo dedicated to data assimilation examples in https://github.com/instructed-glacier-model/igm-examples-invert
+Data assimilation is covered by Parts B–E of the **`aletsch`** example. The former example **`aletsch-invert`** was removed (outdated); more data assimilation examples are in https://github.com/instructed-glacier-model/igm-examples-invert
  
